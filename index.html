@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080d1c" />
+    <meta name="description" content="星潮空间站：使用 HTML5 DOM、ES 模块、生成器与函数式编程制作的 JavaScript 探索游戏。" />
+    <title>星潮空间站 · BTH012</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛰️</text></svg>" />
+    <link rel="stylesheet" href="/styles/main.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#game-app">跳到游戏</a>
+    <main id="game-app">
+      <section id="welcome-screen" class="screen welcome-screen" aria-labelledby="game-title">
+        <div class="welcome-art" aria-hidden="true"></div>
+        <header class="topbar">
+          <a class="brand" href="#" aria-label="星潮空间站首页">
+            <span class="brand-mark" aria-hidden="true">✦</span>
+            <span>BTH012 / JAVASCRIPT LAB</span>
+          </a>
+          <button class="icon-button" id="fullscreen-button" type="button" aria-label="切换全屏">
+            <span aria-hidden="true">⛶</span><span class="button-label">全屏</span>
+          </button>
+        </header>
+        <div class="welcome-content">
+          <p class="eyebrow">SIGNAL RECOVERED · SECTOR 07</p>
+          <h1 id="game-title">星潮<br /><span>空间站</span></h1>
+          <p class="lede">空间站已经失联。回收三枚能源核心，重启跃迁信标，并在氧气耗尽前找到撤离舱。</p>
+          <div class="mission-facts" aria-label="任务概要">
+            <div><strong>03</strong><span>能源核心</span></div>
+            <div><strong>09×09</strong><span>随机地图</span></div>
+            <div><strong>∞</strong><span>重玩次数</span></div>
+          </div>
+          <button id="start-button" class="primary-button" type="button">开始任务 <span aria-hidden="true">→</span></button>
+          <p class="keyboard-hint">方向键 / WASD 移动 · E 拾取 · Q 修复 · M 切换全屏</p>
+        </div>
+        <footer class="welcome-footer">
+          <span>DOM RENDERED</span><span>SEEDED GENERATOR</span><span>VITEST VERIFIED</span>
+        </footer>
+      </section>
+
+      <section id="game-screen" class="screen game-screen" aria-labelledby="game-heading" hidden>
+        <header class="game-header">
+          <div>
+            <p class="eyebrow">MISSION CONTROL / LIVE</p>
+            <h2 id="game-heading">星潮空间站</h2>
+          </div>
+          <div class="header-actions">
+            <button id="restart-button" class="secondary-button" type="button">重新开始</button>
+            <button id="game-fullscreen-button" class="icon-button" type="button" aria-label="切换全屏"><span aria-hidden="true">⛶</span></button>
+          </div>
+        </header>
+
+        <div class="game-layout">
+          <aside class="sidebar" aria-label="任务状态">
+            <section class="panel status-panel">
+              <div class="panel-heading"><h3>生命维持</h3><span id="health-value">100</span></div>
+              <progress id="health-bar" class="health-fill" max="100" value="100" aria-label="生命值">100</progress>
+              <p class="muted">危险区域会损伤装备。维修包可恢复 25 点生命。</p>
+            </section>
+            <section class="panel objective-panel">
+              <p class="eyebrow">当前目标</p>
+              <h3 id="objective-text">回收能源核心</h3>
+              <div class="core-counter"><span aria-hidden="true">◆</span><strong id="core-count">0 / 3</strong></div>
+            </section>
+            <section class="panel inventory-panel">
+              <div class="panel-heading"><h3>物品栏</h3><span id="inventory-count" class="muted">0 件</span></div>
+              <ul id="inventory-list" class="inventory-list"></ul>
+              <button id="use-item-button" class="secondary-button wide-button" type="button" disabled>使用维修包 <kbd>Q</kbd></button>
+            </section>
+            <section class="panel log-panel">
+              <div class="panel-heading"><h3>航行日志</h3><span class="live-dot">LIVE</span></div>
+              <ol id="game-log" class="game-log" aria-live="polite"></ol>
+            </section>
+          </aside>
+
+          <div class="world-column">
+            <div class="map-toolbar">
+              <p><span class="live-dot"></span> 区域扫描在线</p>
+              <p id="seed-label" class="muted">SEED —</p>
+            </div>
+            <div id="map-frame" class="map-frame">
+              <div id="game-map" class="game-map" role="grid" aria-label="空间站地图"></div>
+              <div id="scan-overlay" class="scan-overlay" aria-hidden="true"></div>
+              <div id="end-overlay" class="end-overlay" hidden>
+                <div class="end-card">
+                  <p id="end-kicker" class="eyebrow">MISSION COMPLETE</p>
+                  <h2 id="end-title">信标已重启</h2>
+                  <p id="end-description"></p>
+                  <div class="end-stats"><div><strong id="end-moves">0</strong><span>移动步数</span></div><div><strong id="end-score">0</strong><span>任务得分</span></div></div>
+                  <button id="play-again-button" class="primary-button" type="button">再次探索 <span aria-hidden="true">↻</span></button>
+                </div>
+              </div>
+            </div>
+            <div class="map-legend" aria-label="地图图例">
+              <span><i class="legend-swatch player-swatch"></i>探索者</span>
+              <span><i class="legend-swatch core-swatch"></i>核心</span>
+              <span><i class="legend-swatch hazard-swatch"></i>危险</span>
+              <span><i class="legend-swatch exit-swatch"></i>撤离舱</span>
+            </div>
+          </div>
+        </div>
+
+        <nav class="touch-controls" aria-label="触摸控制">
+          <button class="control-button up-button" type="button" data-direction="up" aria-label="向上移动">↑</button>
+          <button class="control-button left-button" type="button" data-direction="left" aria-label="向左移动">←</button>
+          <button class="control-button interact-button" type="button" data-action="pickup" aria-label="拾取物品">E</button>
+          <button class="control-button right-button" type="button" data-direction="right" aria-label="向右移动">→</button>
+          <button class="control-button down-button" type="button" data-direction="down" aria-label="向下移动">↓</button>
+        </nav>
+      </section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
